@@ -563,6 +563,38 @@ lib.fix (
         };
       };
 
+    kind = {
+      testKind = {
+        expr = builtins.mapAttrs (_: t: t.kind) {
+          option = types.option types.int;
+          listOf = types.listOf types.int;
+          attrsOf = types.attrsOf types.int;
+          union = types.union [ types.int ];
+          intersection = types.intersection [ types.int ];
+          struct = types.struct "s" { };
+          optionalAttr = types.optionalAttr types.int;
+          enum = types.enum "e" [ ];
+          tuple = types.tuple [ types.int ];
+        };
+        expected = {
+          option = "option";
+          listOf = "listOf";
+          attrsOf = "attrsOf";
+          union = "union";
+          intersection = "intersection";
+          struct = "struct";
+          optionalAttr = "optionalAttr";
+          enum = "enum";
+          tuple = "tuple";
+        };
+      };
+
+      testStructOverrideKeepsKind = {
+        expr = ((types.struct "s" { }).override { total = false; }).kind;
+        expected = "struct";
+      };
+    };
+
     rename = {
       testRename = {
         expr =
@@ -577,6 +609,11 @@ lib.fix (
           name = "florp";
           isFunction = true;
         };
+      };
+
+      testRenameKeepsKind = {
+        expr = (types.rename "florp" (types.listOf types.int)).kind;
+        expected = "listOf";
       };
 
       testRenameKeepsIntrospection =
