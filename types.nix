@@ -242,7 +242,7 @@ fix (self: {
   /*
     Option<t>
 
-    The type exposes `elementType`, the type `t`.
+    The type exposes `kind` (`"option"`) and `elementType`, the type `t`.
   */
   option =
     # Null or t
@@ -254,13 +254,14 @@ fix (self: {
     in
     self.typedef' name (v: if v == null then null else withErrorContext (verify v))
     // {
+      kind = "option";
       elementType = t;
     };
 
   /*
     listOf<t>
 
-    The type exposes `elementType`, the element type `t`.
+    The type exposes `kind` (`"listOf"`) and `elementType`, the element type `t`.
   */
   listOf =
     # Element type
@@ -272,13 +273,14 @@ fix (self: {
     in
     self.typedef' name (v: if !isList v then typeError name v else withErrorContext (all' verify v))
     // {
+      kind = "listOf";
       elementType = t;
     };
 
   /*
     attrsOf<t>
 
-    The type exposes `elementType`, the attribute value type `t`.
+    The type exposes `kind` (`"attrsOf"`) and `elementType`, the attribute value type `t`.
   */
   attrsOf =
     # Attribute value type
@@ -292,13 +294,14 @@ fix (self: {
       v: if !isAttrs v then typeError name v else withErrorContext (all' verify (attrValues v))
     )
     // {
+      kind = "attrsOf";
       elementType = t;
     };
 
   /*
     union<types...>
 
-    The type exposes `types`, the list of types.
+    The type exposes `kind` (`"union"`) and `types`, the list of types.
   */
   union =
     # Any of <t>
@@ -310,13 +313,14 @@ fix (self: {
     in
     self.typedef name (v: any (func: func v == null) funcs)
     // {
+      kind = "union";
       inherit types;
     };
 
   /*
     intersection<types...>
 
-    The type exposes `types`, the list of types.
+    The type exposes `kind` (`"intersection"`) and `types`, the list of types.
   */
   intersection =
     # All of <t>
@@ -328,6 +332,7 @@ fix (self: {
     in
     self.typedef name (v: all (func: func v == null) funcs)
     // {
+      kind = "intersection";
       inherit types;
     };
 
@@ -337,7 +342,7 @@ fix (self: {
     Because some polymorphic types such as attrsOf inherits names from it's
     sub-types we need to erase the name to not cause infinite recursion.
 
-    The renamed type keeps the attributes of `type` (such as `members` or `elementType`).
+    The renamed type keeps the attributes of `type` (such as `kind`, `members` or `elementType`).
     Its `override`, if `type` has one, keeps the new name.
 
     #### Example:
@@ -409,6 +414,7 @@ fix (self: {
 
     The type exposes how it was made:
 
+    - `kind`: `"struct"`.
     - `members`: the attribute set of member types.
     - `total`: `true` when every member must be present (the default), `false` when any may be
       left out. A member of type `optionalAttr` may always be left out.
@@ -527,6 +533,7 @@ fix (self: {
         in
         (self.typedef' name (v: withErrorContext (if !isAttrs v then typeError name v else verify' v)))
         // {
+          kind = "struct";
           inherit members total unknown;
           override = mkStruct';
         };
@@ -536,7 +543,7 @@ fix (self: {
   /*
     optionalAttr<t>
 
-    The type exposes `elementType`, the type `t`.
+    The type exposes `kind` (`"optionalAttr"`) and `elementType`, the type `t`.
   */
   optionalAttr =
     t:
@@ -547,13 +554,14 @@ fix (self: {
     in
     self.typedef' name (v: withErrorContext (verify v))
     // {
+      kind = "optionalAttr";
       elementType = t;
     };
 
   /*
     enum<name, elems...>
 
-    The type exposes `elements`, the list of allowed values.
+    The type exposes `kind` (`"enum"`) and `elements`, the list of allowed values.
   */
   enum =
     # Name of enum type as a string
@@ -565,13 +573,14 @@ fix (self: {
       v: if elem v elems then null else "'${toPretty v}' is not a member of enum '${name}'"
     )
     // {
+      kind = "enum";
       elements = elems;
     };
 
   /*
     tuple<elems...>
 
-    The type exposes `members`, the list of member types.
+    The type exposes `kind` (`"tuple"`) and `members`, the list of member types.
   */
   tuple =
     # List of tuple memeber types
@@ -601,6 +610,7 @@ fix (self: {
         withErrorContext (verifyValue v 0)
     )
     // {
+      kind = "tuple";
       inherit members;
     };
 

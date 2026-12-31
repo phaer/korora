@@ -150,7 +150,7 @@ Type
 
 Option<t>
 
-The type exposes `elementType`, the type `t`.
+The type exposes `kind` (`"option"`) and `elementType`, the type `t`.
 
 `t`
 
@@ -161,7 +161,7 @@ The type exposes `elementType`, the type `t`.
 
 listOf<t>
 
-The type exposes `elementType`, the element type `t`.
+The type exposes `kind` (`"listOf"`) and `elementType`, the element type `t`.
 
 `t`
 
@@ -172,7 +172,7 @@ The type exposes `elementType`, the element type `t`.
 
 attrsOf<t>
 
-The type exposes `elementType`, the attribute value type `t`.
+The type exposes `kind` (`"attrsOf"`) and `elementType`, the attribute value type `t`.
 
 `t`
 
@@ -183,7 +183,7 @@ The type exposes `elementType`, the attribute value type `t`.
 
 union<types...>
 
-The type exposes `types`, the list of types.
+The type exposes `kind` (`"union"`) and `types`, the list of types.
 
 `types`
 
@@ -194,7 +194,7 @@ The type exposes `types`, the list of types.
 
 intersection<types...>
 
-The type exposes `types`, the list of types.
+The type exposes `kind` (`"intersection"`) and `types`, the list of types.
 
 `types`
 
@@ -208,7 +208,7 @@ rename<name, type>
 Because some polymorphic types such as attrsOf inherits names from it's
 sub-types we need to erase the name to not cause infinite recursion.
 
-The renamed type keeps the attributes of `type` (such as `members` or `elementType`).
+The renamed type keeps the attributes of `type` (such as `kind`, `members` or `elementType`).
 Its `override`, if `type` has one, keeps the new name.
 
 #### Example:
@@ -285,6 +285,7 @@ is normally valid, but not when `unknown` is set to `false`.
 
 The type exposes how it was made:
 
+- `kind`: `"struct"`.
 - `members`: the attribute set of member types.
 - `total`: `true` when every member must be present (the default), `false` when any may be
   left out. A member of type `optionalAttr` may always be left out.
@@ -325,7 +326,7 @@ Custom struct verification functions can be added as such:
 
 optionalAttr<t>
 
-The type exposes `elementType`, the type `t`.
+The type exposes `kind` (`"optionalAttr"`) and `elementType`, the type `t`.
 
 `t`
 
@@ -336,7 +337,7 @@ The type exposes `elementType`, the type `t`.
 
 enum<name, elems...>
 
-The type exposes `elements`, the list of allowed values.
+The type exposes `kind` (`"enum"`) and `elements`, the list of allowed values.
 
 `name`
 
@@ -352,7 +353,7 @@ The type exposes `elements`, the list of allowed values.
 
 tuple<elems...>
 
-The type exposes `members`, the list of member types.
+The type exposes `kind` (`"tuple"`) and `members`, the list of member types.
 
 `members`
 
